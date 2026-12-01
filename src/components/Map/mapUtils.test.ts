@@ -3,6 +3,9 @@ import {
   JARLABANKE_BRIDGE,
   STYLE_URL,
   CLUSTER_COLORS,
+  CLUSTER_COUNT_TEXT_SIZE,
+  CLUSTER_PIE_STEPS,
+  pieLabelOffset,
   CLUSTER_RADIUSES,
   CLUSTER_THRESHOLDS,
   LAYER_IDS,
@@ -109,6 +112,27 @@ describe('mapUtils', () => {
     });
   });
 
+  describe('pieLabelOffset', () => {
+    const close = ([x, y]: [number, number], [ex, ey]: [number, number]) => {
+      expect(x).toBeCloseTo(ex);
+      expect(y).toBeCloseTo(ey);
+    };
+    const d = (40 * 0.55) / CLUSTER_COUNT_TEXT_SIZE;
+
+    it('puts both counts of a half-visited cluster left and right of centre', () => {
+      const half = CLUSTER_PIE_STEPS / 2;
+      close(pieLabelOffset(half, 40, true), [d, 0]); // visited: right half
+      close(pieLabelOffset(half, 40, false), [-d, 0]); // unvisited: left half
+    });
+
+    it('keeps a small visited sector near 12 o\'clock and the rest below', () => {
+      const [vx, vy] = pieLabelOffset(1, 40, true);
+      expect(vy).toBeLessThan(-d * 0.9); // screen y grows downwards
+      expect(vx).toBeGreaterThan(0);
+      expect(pieLabelOffset(1, 40, false)[1]).toBeGreaterThan(d * 0.9);
+    });
+  });
+
   describe('addMapSourcesAndLayers', () => {
     it('configures map sources, layers, and event listeners', async () => {
       const handlers: Record<string, (...args: unknown[]) => void> = {};
@@ -127,6 +151,8 @@ describe('mapUtils', () => {
           layersAdded.push(layer);
         }),
         getSource: vi.fn(() => mockSource),
+        hasImage: vi.fn().mockReturnValue(false),
+        addImage: vi.fn(),
         easeTo: vi.fn(),
         queryRenderedFeatures: vi.fn().mockReturnValue([
           {
@@ -152,7 +178,7 @@ describe('mapUtils', () => {
         RUNESTONES_SOURCE_ID,
         expect.objectContaining({ type: 'geojson', cluster: true }),
       );
-      expect(mockMap.addLayer).toHaveBeenCalledTimes(4);
+      expect(mockMap.addLayer).toHaveBeenCalledTimes(7);
 
       // Verify cluster click zooms in
       const clusterClickHandler = handlers[`click:${LAYER_IDS.CLUSTERS}`];

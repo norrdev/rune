@@ -76,6 +76,8 @@ export const MapComponent = observer(function MapComponent() {
       center: mapStore.center,
       zoom: mapStore.zoom,
       style: STYLE_URL,
+      // Symbol fade would leave pie sectors and counts lingering over re-clustered circles
+      fadeDuration: 0,
     });
 
     const handleLoadError = (e: { error?: Error; sourceId?: string; tile?: unknown }) => {

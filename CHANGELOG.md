@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## 3.7.0 - 2026-12-01
+
+### Added
+- Map clusters show the share of visited runestones as a pie sector, with separate counts for visited and unvisited stones.
+
+### Changed
+- Map clusters have a light outline, and their counts stay readable over the sectors.
+
+### Fixed
+- Cluster sectors and counts no longer linger on the map while zooming.
+
 ## 3.6.3 - 2026-11-27
 
 ### Security
